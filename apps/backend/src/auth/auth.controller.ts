@@ -5,6 +5,7 @@ import { GoogleGuard } from './guards/google.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { Roles } from './decorators/roles.decorator';
 import { Public } from './decorators/public.decorator';
+import { JwtAuthGuard } from './guards/jwt.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -40,5 +41,13 @@ export class AuthController {
   @Get('admin')
   async adminEndpoint(@Request() req) {
     return 'Admin content';
+  }
+
+  @Get('validate')
+  @UseGuards(JwtAuthGuard)
+  async validateToken(@Req() req) {
+    const userId = req.user.sub;
+    await this.authService.registerActiveSystem(userId, 'Gmail');
+    return { valid: true };
   }
 }

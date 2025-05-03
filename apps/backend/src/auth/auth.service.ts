@@ -43,4 +43,15 @@ export class AuthService {
   async createSession(userId: string) {
     await this.redisService.set(`session:${userId}`, 'active', 'EX', 86400);
   }
+
+  async registerActiveSystem(userId: string, system: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        activeSystems: {
+          push: system,
+        },
+      },
+    });
+  }
 }
