@@ -1,0 +1,44 @@
+import { Controller, Post, UseGuards, Request, Get, Req, Res } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { JwtGuard } from './guards/jwt.guard';
+import { GoogleGuard } from './guards/google.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { Roles } from './decorators/roles.decorator';
+import { Public } from './decorators/public.decorator';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Public()
+  @Post('login')
+  async login(@Request() req) {
+    return this.authService.login(req.user);
+  }
+
+  @UseGuards(JwtGuard)
+  @Post('logout')
+  async logout(@Request() req) {
+    // Implement logout logic here
+  }
+
+  @Public()
+  @Get('google')
+  @UseGuards(GoogleGuard)
+  async googleAuth(@Req() req) {}
+
+  @Public()
+  @Get('google/redirect')
+  @UseGuards(GoogleGuard)
+  async googleAuthRedirect(@Req() req, @Res() res) {
+    const result = await this.authService.googleLogin(req);
+    res.redirect('/dashboard');
+  }
+
+  @Roles('ADMIN')
+  @UseGuards(JwtGuard, RolesGuard)
+  @Get('admin')
+  async adminEndpoint(@Request() req) {
+    return 'Admin content';
+  }
+}
