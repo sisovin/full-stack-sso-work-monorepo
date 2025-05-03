@@ -63,4 +63,14 @@ export class AuthController {
     const valid = await this.authService.isValidSession(req.user.sub);
     return { valid, user: req.user };
   }
+
+  @Get('verify-session')
+  @UseGuards(JwtAuthGuard)
+  async verifySession(@Req() req) {
+    const sessionActive = await this.sessionService.checkSession(req.user.sub);
+    return { 
+      isAuthenticated: sessionActive,
+      user: sessionActive ? req.user : null
+    };
+  }
 }
