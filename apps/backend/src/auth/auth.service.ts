@@ -58,4 +58,8 @@ export class AuthService {
   async isValidSession(userId: string) {
     return await this.redisService.exists(`sso:${userId}`);
   }
+
+  async checkActiveSession(userId: string) {
+    return this.redisService.exists(`sso:session:${userId}`);
+  }
 }
