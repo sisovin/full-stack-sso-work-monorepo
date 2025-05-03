@@ -56,4 +56,11 @@ export class AuthController {
   async getInbox(@Req() req) {
     return this.authService.fetchInbox(req.user.email);
   }
+
+  @Get('verify')
+  @UseGuards(JwtAuthGuard)
+  async verifySession(@Req() req) {
+    const valid = await this.authService.isValidSession(req.user.sub);
+    return { valid, user: req.user };
+  }
 }
