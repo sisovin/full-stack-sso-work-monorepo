@@ -3,18 +3,14 @@ import { useAuth } from '../../lib/auth';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
 import api from '../../lib/api';
+import { fetchInbox } from '../inbox/page';
 
 const DashboardLayout = ({ children }) => {
   const { user, logout } = useAuth();
   const [emails, setEmails] = useState([]);
 
   useEffect(() => {
-    const fetchGmailData = async () => {
-      const { data } = await api.get('/gmail/resources');
-      setEmails(data);
-    };
-
-    fetchGmailData();
+    fetchInbox().then(data => setEmails(data));
   }, []);
 
   if (!user) {

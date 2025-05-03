@@ -50,4 +50,10 @@ export class AuthController {
     await this.authService.registerActiveSystem(userId, 'Gmail');
     return { valid: true };
   }
+
+  @Get('inbox')
+  @UseGuards(JwtAuthGuard)
+  async getInbox(@Req() req) {
+    return this.authService.fetchInbox(req.user.email);
+  }
 }
