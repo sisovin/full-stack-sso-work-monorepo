@@ -1,4 +1,4 @@
-import { Controller, Post, UseGuards, Request, Get, Req, Res } from '@nestjs/common';
+import { Controller, Post, UseGuards, Request, Get, Req, Res, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { JwtGuard } from './guards/jwt.guard';
 import { GoogleGuard } from './guards/google.guard';
@@ -6,10 +6,14 @@ import { RolesGuard } from './guards/roles.guard';
 import { Roles } from './decorators/roles.decorator';
 import { Public } from './decorators/public.decorator';
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { SystemService } from '../system/system.service';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly systemService: SystemService
+  ) {}
 
   @Public()
   @Post('login')
@@ -71,6 +75,23 @@ export class AuthController {
     return { 
       isAuthenticated: sessionActive,
       user: sessionActive ? req.user : null
+    };
+  }
+
+  @Post('validate-system')
+  @UseGuards(JwtAuthGuard)
+  async validateSystem(
+    @Req() req,
+    @Body() body: { system: string }
+  ) {
+    const { sub: userId } = req.user;
+    
+    // Token automatically validated by JwtAuthGuard
+    await this.systemService.registerActiveSystem(userId, body.system);
+    
+    return {
+      valid: true,
+      systems: await this.systemService.getUserSystems(userId)
     };
   }
 }
