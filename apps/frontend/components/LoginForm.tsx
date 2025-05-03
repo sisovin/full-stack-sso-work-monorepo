@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { useRouter } from 'next/router';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const response = await axios.post('/api/auth/login', { email, password });
-      // Handle successful login (e.g., store JWT, redirect)
+      const { token } = response.data;
+      localStorage.setItem('sso_token', token);
+      router.push('/dashboard');
     } catch (err) {
       setError('Invalid email or password');
     }

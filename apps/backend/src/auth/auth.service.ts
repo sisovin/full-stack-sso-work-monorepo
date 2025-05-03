@@ -3,12 +3,14 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { User } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { RedisService } from '../redis/redis.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly redisService: RedisService,
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
@@ -36,5 +38,9 @@ export class AuthService {
       message: 'User information from google',
       user: req.user
     };
+  }
+
+  async createSession(userId: string) {
+    await this.redisService.set(`session:${userId}`, 'active', 'EX', 86400);
   }
 }

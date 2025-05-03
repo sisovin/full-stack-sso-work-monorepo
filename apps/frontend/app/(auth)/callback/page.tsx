@@ -7,15 +7,12 @@ const OAuth2Callback = () => {
 
   useEffect(() => {
     const handleOAuth2Callback = async () => {
-      const { code } = router.query;
+      const token = new URLSearchParams(window.location.search).get('token');
 
-      if (code) {
+      if (token) {
         try {
-          const response = await api.post('/auth/google/redirect', { code });
-          const { token } = response.data;
-
-          // Store the token in localStorage or cookies
-          localStorage.setItem('token', token);
+          // Store the token in localStorage
+          localStorage.setItem('sso_token', token);
 
           // Redirect to the dashboard
           router.push('/dashboard');
