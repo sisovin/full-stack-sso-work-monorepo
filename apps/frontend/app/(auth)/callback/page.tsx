@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import api from '../../../lib/api';
+import { storeToken } from '../../../lib/auth';
 
 const OAuth2Callback = () => {
   const router = useRouter();
@@ -11,8 +12,8 @@ const OAuth2Callback = () => {
 
       if (token) {
         try {
-          // Store the token in localStorage
-          localStorage.setItem('sso_token', token);
+          // Store the token using storeToken function
+          storeToken(token);
 
           // Redirect to the dashboard
           router.push('/dashboard');
