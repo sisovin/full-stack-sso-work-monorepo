@@ -54,4 +54,8 @@ export class AuthService {
       },
     });
   }
+
+  async isValidSession(userId: string) {
+    return await this.redisService.exists(`sso:${userId}`);
+  }
 }
